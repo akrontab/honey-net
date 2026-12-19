@@ -6,6 +6,7 @@ backups/
 .claude/
 .venv/
 __pycache__/
+.work/
 
 # Stray file from Windows MSYS ssh writing UserKnownHostsFile=NUL as a literal file
 NUL

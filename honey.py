@@ -118,6 +118,7 @@ GROUPS = [
         ("ts-cleanup",     "ts_cleanup",       "Remove stale Tailscale nodes not in Terraform state", None),
         ("deploy-detector","deploy_detector",  "Deploy alerting detector to log-stack",           None),
         ("set-keys",       "set_keys",         "Set enrichment API keys on the malware-catalog server", None),
+        ("grafana-password","grafana_password", "Reset the Grafana admin password on log-stack",   None),
     ]),
 ]
 
@@ -139,9 +140,10 @@ def _submenu(group_name, cmds):
     """Show commands in a group; return the chosen command name or None."""
     print(f"\n  {_bold(group_name)}\n")
     width = max(len(name) for name, *_ in cmds)
+    num_w = len(str(len(cmds)))
     for i, (name, _, desc, *__) in enumerate(cmds, 1):
-        print(f"  {_cyan(str(i))}  {_bold(name):<{width + 9}}  {_dim(desc)}")
-    print(f"  {_cyan('b')}  back\n")
+        print(f"  {_cyan(str(i).rjust(num_w))}  {_bold(name):<{width + 9}}  {_dim(desc)}")
+    print(f"  {_cyan('b'.rjust(num_w))}  back\n")
     try:
         choice = input("  Select: ").strip().lower()
     except (EOFError, KeyboardInterrupt):

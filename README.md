@@ -296,6 +296,7 @@ python honey.py logs --server mysql-ssh
 python honey.py sync
 python honey.py services-page
 python honey.py set-keys --show
+python honey.py grafana-password
 python honey.py analyze-mysql
 python honey.py gen-key --ephemeral
 python honey.py check-keys

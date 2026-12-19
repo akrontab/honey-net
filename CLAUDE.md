@@ -65,3 +65,6 @@ The port boundary is the seam: provision runs over :22 (box not yet hardened); a
 | `lib/` | Shared Python library (config, ssh, packages, servers) | — |
 | `scripts/` | Control plane scripts (provision, deploy, sync) | — |
 | `docs/` | Architecture & planning prose | `!DESIGN.md`, `!VISION.md`, plan files |
+| `.work/` | Gitignored scratch space — throwaway scripts, notes, drafts not meant for the repo | — |
+
+**Scratch work goes in `.work/`.** Ad-hoc scripts, one-off queries, draft notes and other files that shouldn't be tracked live in `.work/` at the repo root (gitignored). Don't put scratch files elsewhere in the tree; promote anything worth keeping into its proper home (`scripts/`, `docs/`, etc.).

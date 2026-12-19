@@ -12,6 +12,7 @@ Grafana and Loki are bound to the Tailscale IP only — never exposed to the pub
 | Cowrie — Commands | Commands run by attackers, file downloads |
 | Telnet Overview | Same as SSH overview, Telnet protocol |
 | MySQL Overview | MySQL connections, SQL queries, databases targeted |
+| MySQL — Ransom Wallets | Payment wallets and contact emails pulled from ransom notes, linked to mempool.space and attacker profiles |
 | Credential Intelligence | SSH username+password combo analysis, credential spray rate, MySQL usernames |
 | Host Security | Real SSH port auth events, fail2ban bans, targeted usernames |
 

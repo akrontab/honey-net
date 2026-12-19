@@ -1,0 +1,619 @@
+{
+  "title": "MySQL — Ransom Wallets",
+  "uid": "mysql-ransom-wallets",
+  "description": "Payment wallets and contact emails extracted from ransom notes dropped on the MySQL honeypot",
+  "schemaVersion": 39,
+  "version": 1,
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "refresh": "5m",
+  "timezone": "browser",
+  "graphTooltip": 1,
+  "tags": [
+    "honeypot",
+    "mysql",
+    "ransom",
+    "ioc"
+  ],
+  "links": [],
+  "annotations": {
+    "list": []
+  },
+  "templating": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Ransom Wallets",
+      "description": "Distinct payment addresses found in ransom notes",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "red"
+          },
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count(sum by (wallet) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range])))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Victim Contact Emails",
+      "description": "Distinct contact emails. These ransom notes use one per victim: ak+<DATAID>@onionmail.org",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "orange"
+          },
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "orange",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count(sum by (email) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` | email != \"\" [$__range])))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Ransom Sessions",
+      "description": "MySQL connections that wrote a ransom note",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          },
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "purple",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum(count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range]))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Attacker IPs",
+      "description": "Distinct source IPs that dropped a ransom note",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 0
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          },
+          "unit": "short",
+          "noValue": "0",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "blue",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "center",
+        "orientation": "auto",
+        "textMode": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count(sum by (src_ip) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range])))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "table",
+      "title": "Ransom Wallets",
+      "description": "One row per payment address. Click an address to look it up on mempool.space. Addresses come from attacker queries, so the honeypot's decoy wallets never appear here.",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 4
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "displayMode": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wallet"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look up on mempool.space",
+                    "url": "https://mempool.space/address/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": true,
+            "displayName": "Sessions"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (wallet) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range]))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (wallet) (sum by (wallet, email) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` | email != \"\" [$__range])))",
+          "refId": "B",
+          "instant": true,
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "count by (wallet) (sum by (wallet, src_ip) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range])))",
+          "refId": "C",
+          "instant": true,
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "min by (wallet) (min_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` | amount != \"\" | unwrap amount | __error__=\"\" [$__range]))",
+          "refId": "D",
+          "instant": true,
+          "queryType": "instant"
+        },
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "max by (wallet) (max_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` | amount != \"\" | unwrap amount | __error__=\"\" [$__range]))",
+          "refId": "E",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "wallet": 0,
+              "Value #A": 1,
+              "Value #B": 2,
+              "Value #C": 3,
+              "Value #D": 4,
+              "Value #E": 5
+            },
+            "renameByName": {
+              "wallet": "Wallet",
+              "Value #A": "Sessions",
+              "Value #B": "Victim emails",
+              "Value #C": "Attacker IPs",
+              "Value #D": "Min demand",
+              "Value #E": "Max demand"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "table",
+      "title": "Wallet → Contact Email",
+      "description": "Each ransom note's payment address with the contact email from the same connection. Notes are split across two INSERTs, so they are joined through the session's query list.",
+      "gridPos": {
+        "h": 14,
+        "w": 24,
+        "x": 0,
+        "y": 12
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "left",
+            "displayMode": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Wallet"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Look up on mempool.space",
+                    "url": "https://mempool.space/address/${__value.raw}",
+                    "targetBlank": true
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Attacker IP"
+            },
+            "properties": [
+              {
+                "id": "links",
+                "value": [
+                  {
+                    "title": "Attacker profile",
+                    "url": "/d/hunt-attacker-profile?var-src_ip=${__value.text}&${__url_time_range}"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        },
+        "showHeader": true,
+        "sortBy": [
+          {
+            "desc": false,
+            "displayName": "Wallet"
+          }
+        ]
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (wallet, email, dataid, amount, unit, src_ip) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__range]))",
+          "refId": "A",
+          "instant": true,
+          "queryType": "instant"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "wallet": 0,
+              "email": 1,
+              "dataid": 2,
+              "amount": 3,
+              "unit": 4,
+              "src_ip": 5,
+              "Value #A": 6
+            },
+            "renameByName": {
+              "wallet": "Wallet",
+              "email": "Contact email",
+              "dataid": "Victim DATAID",
+              "amount": "Demand",
+              "unit": "Currency",
+              "src_ip": "Attacker IP",
+              "Value #A": "Sessions"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Ransom Sessions by Wallet",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 26
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 80,
+            "stacking": {
+              "mode": "normal"
+            }
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "sum"
+          ]
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "sum by (wallet) (count_over_time({job=\"mysql\"} |~ `\"event\": ?\"session\"` |~ `(?i)bitcoin|btc|monero|xmr|ether` | regexp `(?P<wallet>\\b(?:bc1[a-z0-9]{25,62}|[13][a-km-zA-HJ-NP-Z1-9]{25,34}|0x[a-fA-F0-9]{40}|[48][0-9AB][1-9A-HJ-NP-Za-km-z]{93})\\b)` | wallet != \"\" | regexp `(?P<email>[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,})` | regexp `(?i)pay (?P<amount>[0-9]+(?:\\.[0-9]+)?) ?(?P<unit>bitcoin|btc|eth|ether|xmr|monero)` | regexp `DATAID is: (?P<dataid>[A-Za-z0-9]+)` | regexp `\"src_ip\": ?\"(?P<src_ip>[^\"]+)\"` [$__interval]))",
+          "refId": "A",
+          "queryType": "range",
+          "legendFormat": "{{wallet}}"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "logs",
+      "title": "Ransom Note Queries",
+      "description": "Raw INSERTs that carry a payment address, amount or contact email",
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 34
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending",
+        "enableLogDetails": true
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "expr": "{job=\"mysql\"} |~ `\"event\": ?\"query\"` |~ `(?i)bitcoin|btc|monero|xmr|DATAID|@[a-z0-9-]+\\.[a-z]{2,}` | json | line_format `{{.src_ip}}  [{{.database}}]  {{.query}}`",
+          "refId": "A",
+          "queryType": "range"
+        }
+      ]
+    }
+  ]
+}
